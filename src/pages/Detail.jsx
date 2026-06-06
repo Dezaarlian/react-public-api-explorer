@@ -1,41 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import React from 'react';
 import { ArrowLeft, MapPin, CalendarDays } from 'lucide-react';
 import WeatherCard from '../components/WeatherCard';
+import { useWeatherDetail } from '../hooks/useWeatherDetail';
 
 const Detail = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [weatherData, setWeatherData] = useState([]);
-  const [locationInfo, setLocationInfo] = useState(null);
-
-  useEffect(() => {
-    // Menerima data dari React Router state
-    if (location.state && location.state.weatherData) {
-      setWeatherData(location.state.weatherData);
-      setLocationInfo(location.state.locationInfo);
-    } else {
-      // Jika diakses langsung tanpa state, redirect ke home
-      navigate('/');
-    }
-  }, [location, navigate]);
+  const { weatherData, locationInfo, groupedData, dates, navigate } = useWeatherDetail();
 
   if (!weatherData.length) {
     return null; // Akan diarahkan ke home oleh useEffect
   }
-
-  // Kelompokkan data berdasarkan hari (tanggal)
-  const groupedData = weatherData.reduce((acc, curr) => {
-    // Mengambil tanggal YYYY-MM-DD dari utc_datetime ("2026-05-10 09:00:00")
-    const dateStr = curr.utc_datetime.split(' ')[0];
-    if (!acc[dateStr]) {
-      acc[dateStr] = [];
-    }
-    acc[dateStr].push(curr);
-    return acc;
-  }, {});
-
-  const dates = Object.keys(groupedData);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
